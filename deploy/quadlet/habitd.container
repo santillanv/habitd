@@ -1,0 +1,25 @@
+# Rootless Quadlet unit. Install to ~/.config/containers/systemd/habitd.container,
+# then: systemctl --user daemon-reload && systemctl --user start habitd
+# HTTPS is terminated by `tailscale serve` (proxy to 127.0.0.1:8080); no firewall port is opened.
+
+[Unit]
+Description=habitd web app
+Wants=network-online.target time-sync.target
+After=network-online.target time-sync.target
+
+[Container]
+Image=localhost/habitd:latest
+ContainerName=habitd
+PublishPort=127.0.0.1:8080:8080
+Volume=habitd-data:/opt/app-root/data:Z
+HealthCmd=python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz')"
+HealthOnFailure=kill
+HealthInterval=30s
+NoNewPrivileges=true
+DropCapability=ALL
+
+[Service]
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

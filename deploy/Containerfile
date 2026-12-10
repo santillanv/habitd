@@ -1,0 +1,11 @@
+# Build: podman build -f deploy/Containerfile -t localhost/habitd:latest .
+FROM registry.access.redhat.com/ubi10/python-312-minimal
+
+WORKDIR /opt/app-root/src
+COPY pyproject.toml README.md LICENSE ./
+COPY app ./app
+RUN pip install --no-cache-dir . && rm -rf build *.egg-info
+
+USER 1001
+EXPOSE 8080
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080"]
