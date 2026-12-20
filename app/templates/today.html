@@ -2,5 +2,21 @@
 {% block title %}Hoy · habitd{% endblock %}
 {% block content %}
 <h1>Hoy</h1>
+<form method="post" action="/meals">
+  <label>¿Qué comiste?
+    <input name="description" required autocomplete="off" placeholder="3 huevos + bistec + pan">
+  </label>
+  <label>Hora (vacía = ahora)
+    <input type="datetime-local" name="eaten_at">
+  </label>
+  <button>Guardar</button>
+</form>
+<ul>
+  {% for meal in meals %}
+  <li><time>{{ meal.eaten_at[11:16] }}</time> {{ meal.description }}</li>
+  {% else %}
+  <li>Todavía no registras nada hoy.</li>
+  {% endfor %}
+</ul>
 <p>habitd {{ version }}</p>
 {% endblock %}

@@ -12,6 +12,7 @@ Image=localhost/habitd:latest
 ContainerName=habitd
 PublishPort=127.0.0.1:8080:8080
 Volume=habitd-data:/opt/app-root/data:Z
+Environment=HABITD_DB=/opt/app-root/data/habitd.db
 HealthCmd=python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz')"
 HealthOnFailure=kill
 HealthInterval=30s
