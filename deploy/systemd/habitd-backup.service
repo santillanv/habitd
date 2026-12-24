@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up the habitd database with restic
+StartLimitIntervalSec=1h
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+ExecStart=%h/habitd/deploy/backup.sh
+Restart=on-failure
+RestartSec=5min
