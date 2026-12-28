@@ -44,3 +44,17 @@ def meals_on(conn: sqlite3.Connection, day: date) -> list[sqlite3.Row]:
         "SELECT * FROM meals WHERE eaten_at >= ? AND eaten_at < ? ORDER BY eaten_at",
         (day.isoformat(), next_day.isoformat()),
     ).fetchall()
+
+
+def get_meal(conn: sqlite3.Connection, meal_id: int) -> sqlite3.Row | None:
+    return conn.execute("SELECT * FROM meals WHERE id = ?", (meal_id,)).fetchone()
+
+
+def update_meal(
+    conn: sqlite3.Connection, meal_id: int, description: str, eaten_at: datetime
+) -> None:
+    with conn:
+        conn.execute(
+            "UPDATE meals SET eaten_at = ?, description = ? WHERE id = ?",
+            (eaten_at.isoformat(timespec="minutes"), description, meal_id),
+        )
