@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Editar · habitd{% endblock %}
+{% block content %}
+<h1>Editar comida</h1>
+<form method="post" action="/meals/{{ meal.id }}">
+  <label>¿Qué comiste?
+    <input name="description" required autocomplete="off" value="{{ meal.description }}">
+  </label>
+  <label>Hora
+    <input type="datetime-local" name="eaten_at" required value="{{ meal.eaten_at[:16] }}">
+  </label>
+  <button>Guardar</button>
+</form>
+<p><a href="/">Cancelar</a></p>
+{% endblock %}

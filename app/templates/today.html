@@ -13,7 +13,7 @@
 </form>
 <ul>
   {% for meal in meals %}
-  <li><time>{{ meal.eaten_at[11:16] }}</time> {{ meal.description }}</li>
+  <li><time>{{ meal.eaten_at[11:16] }}</time> {{ meal.description }} <a href="/meals/{{ meal.id }}/edit">Editar</a></li>
   {% else %}
   <li>Todavía no registras nada hoy.</li>
   {% endfor %}

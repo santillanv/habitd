@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from app.db import TZ, add_meal, connect, meals_on
+from app.db import TZ, add_meal, connect, get_meal, meals_on, update_meal
 
 
 def test_meal_is_listed_on_its_day(tmp_path):
@@ -20,3 +20,18 @@ def test_midnight_belongs_to_the_new_day(tmp_path):
 
     assert meals_on(conn, date(2026, 12, 20)) == []
     assert len(meals_on(conn, date(2026, 12, 21))) == 1
+
+
+def test_update_changes_only_one_meal(tmp_path):
+    conn = connect(tmp_path / "test.db")
+    add_meal(conn, "pollo", datetime(2026, 12, 28, 14, 0, tzinfo=TZ))
+    add_meal(conn, "yogurt", datetime(2026, 12, 28, 20, 0, tzinfo=TZ))
+
+    update_meal(conn, 1, "pollo + arroz", datetime(2026, 12, 28, 14, 30, tzinfo=TZ))
+
+    edited = get_meal(conn, 1)
+    other = get_meal(conn, 2)
+    assert edited["description"] == "pollo + arroz"
+    assert edited["eaten_at"] == "2026-12-28T14:30-06:00"
+    assert other["description"] == "yogurt"
+    assert other["eaten_at"] == "2026-12-28T20:00-06:00"
