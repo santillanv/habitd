@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Borrar · habitd{% endblock %}
+{% block content %}
+<h1>¿Borrar esta comida?</h1>
+<p><time>{{ meal.eaten_at[11:16] }}</time> {{ meal.description }}</p>
+<form method="post" action="/meals/{{ meal.id }}/delete">
+  <button>Sí, borrar</button>
+</form>
+<p><a href="/">Cancelar</a></p>
+{% endblock %}

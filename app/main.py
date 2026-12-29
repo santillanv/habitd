@@ -63,3 +63,21 @@ def save_meal(
             raise HTTPException(status_code=404, detail="Esa comida no existe")
         db.update_meal(conn, meal_id, description, eaten_at.replace(tzinfo=db.TZ))
     return RedirectResponse("/", status_code=303)
+
+
+@app.get("/meals/{meal_id}/delete", response_class=HTMLResponse)
+def confirm_delete(request: Request, meal_id: int) -> HTMLResponse:
+    with closing(db.connect(db.DB_PATH)) as conn:
+        meal = db.get_meal(conn, meal_id)
+    if meal is None:
+        raise HTTPException(status_code=404, detail="Esa comida no existe")
+    return templates.TemplateResponse(request, "delete.html", {"meal": meal})
+
+
+@app.post("/meals/{meal_id}/delete")
+def remove_meal(meal_id: int) -> RedirectResponse:
+    with closing(db.connect(db.DB_PATH)) as conn:
+        if db.get_meal(conn, meal_id) is None:
+            raise HTTPException(status_code=404, detail="Esa comida no existe")
+        db.delete_meal(conn, meal_id)
+    return RedirectResponse("/", status_code=303)
