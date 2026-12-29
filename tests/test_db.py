@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from app.db import TZ, add_meal, connect, get_meal, meals_on, update_meal
+from app.db import TZ, add_meal, connect, delete_meal, get_meal, meals_on, update_meal
 
 
 def test_meal_is_listed_on_its_day(tmp_path):
@@ -35,3 +35,14 @@ def test_update_changes_only_one_meal(tmp_path):
     assert edited["eaten_at"] == "2026-12-28T14:30-06:00"
     assert other["description"] == "yogurt"
     assert other["eaten_at"] == "2026-12-28T20:00-06:00"
+
+
+def test_delete_removes_only_one_meal(tmp_path):
+    conn = connect(tmp_path / "test.db")
+    add_meal(conn, "pollo", datetime(2026, 12, 29, 14, 0, tzinfo=TZ))
+    add_meal(conn, "yogurt", datetime(2026, 12, 29, 20, 0, tzinfo=TZ))
+
+    delete_meal(conn, 1)
+
+    assert get_meal(conn, 1) is None
+    assert get_meal(conn, 2)["description"] == "yogurt"

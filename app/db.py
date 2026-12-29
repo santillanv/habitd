@@ -58,3 +58,11 @@ def update_meal(
             "UPDATE meals SET eaten_at = ?, description = ? WHERE id = ?",
             (eaten_at.isoformat(timespec="minutes"), description, meal_id),
         )
+
+
+def delete_meal(conn: sqlite3.Connection, meal_id: int) -> None:
+    with conn:
+        conn.execute(
+            "DELETE FROM meals WHERE id = ?",
+            (meal_id,),
+        )

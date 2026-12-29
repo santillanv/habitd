@@ -61,3 +61,25 @@ def test_missing_meal_returns_404():
 
     assert client.get("/meals/999/edit").status_code == 404
     assert client.post("/meals/999", data=data).status_code == 404
+    assert client.get("/meals/999/delete").status_code == 404
+    assert client.post("/meals/999/delete").status_code == 404
+
+
+def test_delete_page_asks_before_deleting():
+    today = datetime.now(TZ).strftime("%Y-%m-%d")
+    client.post("/meals", data={"description": "pollo", "eaten_at": f"{today}T14:05"})
+
+    page = client.get("/meals/1/delete").text
+
+    assert "pollo" in page
+    assert "pollo" in client.get("/").text
+
+
+def test_deleted_meal_disappears_from_today():
+    today = datetime.now(TZ).strftime("%Y-%m-%d")
+    client.post("/meals", data={"description": "pollo", "eaten_at": f"{today}T14:05"})
+
+    response = client.post("/meals/1/delete")
+
+    assert response.status_code == 200
+    assert "pollo" not in response.text
